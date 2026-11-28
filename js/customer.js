@@ -872,5 +872,8 @@
   initMap();
   renderResults(); renderCartFab(); renderBadge();
   window.MF = { openPharmacy, focusPharmacy };
-  if (location.hash === '#sample') { setTab('rx'); startOcr(samplePrescription()); } // direct demo link
+  // direct demo link: index.html#sample opens the prescription tab with the sample prescription
+  const openSampleFromHash = () => { if (location.hash === '#sample') { setTab('rx'); startOcr(samplePrescription()); } };
+  window.addEventListener('hashchange', openSampleFromHash);
+  openSampleFromHash();
 })();

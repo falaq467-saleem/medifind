@@ -522,3 +522,12 @@ table.t tr.best td:first-child { box-shadow: inset 3px 0 0 var(--ok); }
   table.stack-sm.cart-t tr { grid-template-columns: 1fr 1fr 1fr; }
   table.stack-sm.cart-t .inv-input { width: 70px !important; }
 }
+@media (max-width: 640px) {
+  /* location row: give the area and radius menus real width on phones */
+  .locbar { gap: 8px; }
+  .locbar #areaSel { flex: 1 1 100%; order: 5; }
+  .locbar #gpsBtn { flex: 1 1 auto; }
+  .locbar #radiusSel { flex: 0 0 auto; min-width: 84px; }
+}
+/* "clip" (unlike "hidden") can't be scrolled by focus/scrollIntoView, so hero content never shifts */
+.hero, .login-hero { overflow: hidden; overflow: clip; }
