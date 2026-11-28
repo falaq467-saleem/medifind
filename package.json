@@ -1,0 +1,12 @@
+{
+  "name": "medifind",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MediFind – Smart Medicine Discovery & Pharmacy Marketplace prototype",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  }
+}

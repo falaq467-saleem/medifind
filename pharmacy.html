@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediFind – Pharmacy Portal</title>
+  <meta name="description" content="Pharmacy portal: upload stock and prices, receive order requests and customer questions.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><path d='M42 20h16v22h22v16H58v22H42V58H20V42h22z' fill='white'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="inner">
+      <a class="logo" href="pharmacy.html"><span class="mark">+</span><span>MediFind<small>Pharmacy Portal</small></span></a>
+      <nav class="nav">
+        <span id="whoami" class="small muted"></span>
+        <button id="bellBtn" class="hidden" title="Notifications">🔔 <span id="bellCount" class="badge-count hidden">0</span></button>
+        <button id="logoutBtn" class="hidden">Log out</button>
+        <a class="navlink" href="index.html">Customer site &rarr;</a>
+      </nav>
+    </div>
+  </header>
+  <div class="notice">Demo mode: data is saved in <b>this browser</b>. Open the customer site in another tab to see orders arrive here in real time.</div>
+
+  <main class="container">
+    <!-- ============ LOGIN / REGISTER ============ -->
+    <section id="login" class="login-wrap hidden">
+      <div class="login-hero">
+        <h1>Grow your pharmacy with MediFind</h1>
+        <p>List your stock and prices, get notified the moment a nearby customer orders or asks for a medicine, and reach patients who are searching right now.</p>
+        <div class="perks"><span>📍 Shown on the customer map</span><span>🔔 Instant order alerts</span><span>📊 Stock dashboard &amp; CSV upload</span><span>✔ Verified-license badge</span></div>
+      </div>
+      <div class="card" style="align-self:start">
+        <div class="card-h"><h3>Pharmacy login</h3></div>
+        <div class="card-b stack">
+          <label class="field">Drug sale license number<input class="input" id="lgLic" autocomplete="username" placeholder="As printed on your license"></label>
+          <label class="field">Password<input class="input" id="lgPw" type="password" autocomplete="current-password"></label>
+          <button class="btn primary" id="lgBtn">Log in</button>
+          <p class="tiny muted">Only registered pharmacies can log in. New pharmacies are reviewed by the MediFind team, and customers only see a pharmacy once its license has been verified.</p>
+          <details class="tiny muted"><summary>Demo accounts (sample data)</summary>
+            <p>Sample pharmacies log in with their license number and the password <b>demo1234</b>, e.g. <code>ICT-DSL-2021-01043</code> (Green Cross Pharmacy). License numbers of all sample pharmacies are in the README.</p></details>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Register your pharmacy</h3></div>
+        <div class="card-b stack">
+          <div class="notice" style="border-radius:8px;text-align:left">Registration is for <b>licensed pharmacies only</b>. You must upload your drug sale license. Your pharmacy stays hidden from customers until the MediFind team has verified the license with the licensing authority.</div>
+          <div class="grid2">
+            <label class="field">Pharmacy name *<input class="input" id="rgName" placeholder="Exactly as on your license"></label>
+            <label class="field">Owner / qualified person *<input class="input" id="rgOwner"></label>
+            <label class="field">Phone *<input class="input" id="rgPhone" placeholder="051-xxxxxxx"></label>
+            <label class="field">City *<input class="input" id="rgCity" value="Islamabad"></label>
+          </div>
+          <div class="grid2">
+            <label class="field">Drug sale license number *<input class="input" id="rgLic" placeholder="e.g. ICT-DSL-2024-01234"></label>
+            <label class="field">License valid until *<input class="input" id="rgLicExp" type="date"></label>
+          </div>
+          <label class="field">Photo or scan of your drug sale license *
+            <input class="input" id="rgCert" type="file" accept="image/*"></label>
+          <img id="rgCertPrev" class="hidden" style="max-height:160px;border-radius:8px;border:1px solid var(--line)" alt="License preview">
+          <div class="tiny muted" style="margin-top:-4px">The whole certificate must be readable: license number, pharmacy name, address, validity date and the authority's stamp.</div>
+          <label class="field">Address *<input class="input" id="rgAddr" placeholder="Shop #, Markaz / Road"></label>
+          <div class="grid3">
+            <label class="field">Opening hours<input class="input" id="rgHours" value="9:00 AM - 11:00 PM"></label>
+            <label class="field">Delivery charge (Rs)<input class="input" id="rgFee" type="number" min="0" value="100"></label>
+            <label class="field">Free delivery above (Rs)<input class="input" id="rgFree" type="number" min="0" value="2000"></label>
+          </div>
+          <label><input type="checkbox" id="rgDel" checked> We offer home delivery</label>
+          <div class="row between small"><b>Shop location *</b><button class="btn sm" id="rgGps">📍 Use my current location</button></div>
+          <div id="rgMap" class="minimap"></div>
+          <div class="tiny muted">Click the map to place your shop pin. <span id="rgLatLng"></span></div>
+          <div class="grid2">
+            <label class="field">Password * <span class="muted">(8+ characters)</span><input class="input" id="rgPw" type="password" autocomplete="new-password"></label>
+            <label class="field">Confirm password *<input class="input" id="rgPw2" type="password" autocomplete="new-password"></label>
+          </div>
+          <label class="small"><input type="checkbox" id="rgDeclare"> I confirm I am the owner or authorised qualified person of this licensed pharmacy and the information is true. False information leads to permanent removal.</label>
+          <button class="btn primary" id="rgBtn">Submit for verification</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PORTAL ============ -->
+    <section id="portal" class="portal hidden">
+      <aside class="side" id="side">
+        <button data-view="dash" class="active">📊 Dashboard</button>
+        <button data-view="inv">💊 Stock &amp; prices</button>
+        <button data-view="orders">🧾 Orders <span id="ordBadge" class="badge-count hidden">0</span></button>
+        <button data-view="asks">❓ Questions <span id="askBadge" class="badge-count hidden">0</span></button>
+        <button data-view="profile">🏪 Profile</button>
+      </aside>
+      <div id="view"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <div>
+        <a class="logo" href="pharmacy.html"><span class="mark">+</span><span>MediFind<small>Pharmacy Portal</small></span></a>
+        <p class="small" style="margin-top:12px;max-width:380px">The marketplace that connects licensed pharmacies with customers looking for medicines nearby.</p>
+      </div>
+      <div><h4>Portal</h4><a href="pharmacy.html">Log in</a><a href="pharmacy.html">Register your pharmacy</a><a href="admin.html">Admin (verification team)</a></div>
+      <div><h4>Customers</h4><a href="index.html">Customer site</a></div>
+    </div>
+    <div class="legal">MediFind prototype · Group 2, NUST · Sample data only.</div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/match.js"></script>
+  <script src="js/pharmacy.js"></script>
+</body>
+</html>
